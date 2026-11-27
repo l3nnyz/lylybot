@@ -50,6 +50,9 @@
                             th:selected="${fournisseurConversation != null and fournisseurConversation.id == f.id}">fournisseur</option>
                 </select>
             </label>
+            <button type="button" class="app-icone app-tts" id="btn-tts" aria-pressed="false" aria-label="Lecture vocale des réponses" title="Lecture vocale : désactivée" hidden>
+                <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path class="tts-on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="tts-off" d="M16 9l6 6M22 9l-6 6"/></svg>
+            </button>
         </div>
 
         <template id="modele-frappe"><div class="msg msg-frappe"><img src="/img/loading.gif" th:src="@{/img/loading.gif}" alt="Réponse en cours"></div></template>
@@ -72,13 +75,83 @@
             </div>
             <h1 class="app-titre">Que puis-je faire pour vous ?</h1>
 
-            <form class="app-saisie" id="formulaire" method="post" action="/chat"
-                  th:action="${conversation == null} ? @{/chat} : @{/chat/{id}/messages(id=${conversation.id})}">
-                <textarea id="saisie" name="prompt" rows="1" required placeholder="Demandez n'importe quoi" aria-label="Votre message"></textarea>
-                <div class="app-saisie-bas">
-                    <button type="submit" class="app-envoyer" id="btn-envoyer" disabled>Envoyer <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+            <div class="app-saisie-ligne">
+                <div class="robot" id="robot" aria-hidden="true" th:classappend="${conversation == null} ? 'corps'">
+                    <svg viewBox="0 0 100 100" width="112" height="112">
+                        <!-- Corps entier, dessiné derrière la tête (visible avec .corps) -->
+                        <g class="robot-corps">
+                            <g class="robot-jambe robot-jambe-g">
+                                <rect class="robot-membre" x="35" y="120" width="10" height="26" rx="5"/>
+                                <rect class="robot-pied" x="30" y="142" width="17" height="8" rx="4"/>
+                            </g>
+                            <g class="robot-jambe robot-jambe-d">
+                                <rect class="robot-membre" x="55" y="120" width="10" height="26" rx="5"/>
+                                <rect class="robot-pied" x="53" y="142" width="17" height="8" rx="4"/>
+                            </g>
+                            <g class="robot-bras robot-bras-g"><rect class="robot-membre" x="15" y="87" width="9" height="30" rx="4.5"/></g>
+                            <g class="robot-bras robot-bras-d"><rect class="robot-membre" x="76" y="87" width="9" height="30" rx="4.5"/></g>
+                            <g class="robot-torse">
+                                <rect class="robot-cou" x="43" y="76" width="14" height="10" rx="3"/>
+                                <rect class="robot-buste" x="27" y="84" width="46" height="40" rx="13"/>
+                                <rect class="robot-panneau" x="37" y="93" width="26" height="20" rx="6"/>
+                                <image class="robot-coeur" href="/img/pictogramme.png" th:href="@{/img/pictogramme.png}" x="43" y="95.5" width="14" height="15" preserveAspectRatio="xMidYMid meet"/>
+                            </g>
+                        </g>
+
+                        <!-- Tête -->
+                        <line class="robot-tige" x1="50" y1="10" x2="50" y2="21"/>
+                        <circle class="robot-antenne" cx="50" cy="8" r="4.5"/>
+                        <rect class="robot-oreille" x="7" y="40" width="9" height="18" rx="3"/>
+                        <rect class="robot-oreille" x="84" y="40" width="9" height="18" rx="3"/>
+                        <rect class="robot-tete" x="15" y="21" width="70" height="58" rx="17"/>
+                        <rect class="robot-ecran" x="24" y="31" width="52" height="38" rx="11"/>
+
+                        <g class="robot-regard">
+                            <g class="robot-sourcils">
+                                <line class="robot-trait" x1="35" y1="36" x2="44" y2="35.3"/>
+                                <line class="robot-trait" x1="56" y1="35.3" x2="65" y2="36"/>
+                            </g>
+                            <g class="robot-yeux">
+                                <g class="robot-yeux-ronds">
+                                    <rect class="robot-oeil" x="36" y="40" width="8" height="10" rx="4"/>
+                                    <rect class="robot-oeil" x="56" y="40" width="8" height="10" rx="4"/>
+                                </g>
+                                <g class="robot-yeux-joie">
+                                    <path class="robot-trait" d="M36 47 Q40 41 44 47"/>
+                                    <path class="robot-trait" d="M56 47 Q60 41 64 47"/>
+                                </g>
+                            </g>
+                            <!-- Yeux en croix rouge : erreur de la requête (.erreur) -->
+                            <g class="robot-yeux-erreur">
+                                <path class="robot-croix" d="M36.5 41 L43.5 49 M43.5 41 L36.5 49"/>
+                                <path class="robot-croix" d="M56.5 41 L63.5 49 M63.5 41 L56.5 49"/>
+                            </g>
+                        </g>
+
+                        <path class="robot-trait robot-sourire" d="M45 58 Q50 62 55 58"/>
+                        <ellipse class="robot-bouche-o" cx="50" cy="60" rx="2.6" ry="2.2"/>
+                        <g class="robot-points">
+                            <circle cx="44" cy="60" r="1.8"/>
+                            <circle cx="50" cy="60" r="1.8"/>
+                            <circle cx="56" cy="60" r="1.8"/>
+                        </g>
+                        <g class="robot-ondes">
+                            <rect x="38.5" y="54" width="3" height="12" rx="1.5"/>
+                            <rect x="43.5" y="54" width="3" height="12" rx="1.5"/>
+                            <rect x="48.5" y="54" width="3" height="12" rx="1.5"/>
+                            <rect x="53.5" y="54" width="3" height="12" rx="1.5"/>
+                            <rect x="58.5" y="54" width="3" height="12" rx="1.5"/>
+                        </g>
+                    </svg>
                 </div>
-            </form>
+                <form class="app-saisie" id="formulaire" method="post" action="/chat"
+                      th:action="${conversation == null} ? @{/chat} : @{/chat/{id}/messages(id=${conversation.id})}">
+                    <textarea id="saisie" name="prompt" rows="1" required placeholder="Demandez n'importe quoi" aria-label="Votre message"></textarea>
+                    <div class="app-saisie-bas">
+                        <button type="submit" class="app-envoyer" id="btn-envoyer" disabled>Envoyer <svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+                    </div>
+                </form>
+            </div>
 
             <div class="app-suggestions" id="suggestions">
                 <button type="button" class="app-pastille" data-texte="Résume ce texte : "><svg class="ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg> Résumer</button>

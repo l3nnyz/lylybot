@@ -6,3 +6,4 @@ import org.springframework.data.jpa.repository.JpaRepository
 interface ModeleIADAO : JpaRepository<ModeleIA, Long> {
     fun findByFournisseurIsNull(): List<ModeleIA>
 }
+

@@ -25,6 +25,7 @@ class SecurityConfig {
             }
             .formLogin {
                 it.loginPage("/login")
+                    .loginProcessingUrl("/login")
                     .usernameParameter("email")
                     .passwordParameter("motDePasse")
                     .defaultSuccessUrl("/chat", true)

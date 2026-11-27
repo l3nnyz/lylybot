@@ -19,6 +19,10 @@ class Utilisateur(
 
     var prenom: String? = null,
 
+    // columnDefinition : les comptes déjà en base (ddl-auto=update) restent actifs à l'ajout de la colonne
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    var actif: Boolean = true,
+
     @Column(nullable = false)
     var dateCreation: LocalDateTime = LocalDateTime.now(),
 

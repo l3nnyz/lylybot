@@ -28,24 +28,33 @@ class DataInitializer(
 
     @Transactional
     override fun run(vararg args: String) {
-        if (utilisateurDAO.count() == 0L) {
-            utilisateurDAO.saveAll(
-                listOf(
-                    Utilisateur(
-                        email = "admin@lylybot.fr",
-                        prenom = "Lenny",
-                        motDePasse = passwordEncoder.encode("Admin123!")!!,
-                        roles = mutableListOf(NomRole.ROLE_USER, NomRole.ROLE_ADMIN),
-                    ),
-                    Utilisateur(email = "lea.martin@lylybot.fr", prenom = "Léa", motDePasse = passwordEncoder.encode("Lea12345!")!!),
-                    Utilisateur(email = "hugo.bernard@lylybot.fr", prenom = "Hugo", motDePasse = passwordEncoder.encode("Hugo12345!")!!),
-                    Utilisateur(email = "lenny.zachelin@lylybot.fr", prenom = "Lenny", motDePasse = passwordEncoder.encode("test")!!),
-                    )
-            )
+        // Comptes synchronisés à chaque démarrage (la base est conservée entre deux lancements) :
+        // créés s'ils n'existent pas, sinon prénom, rôles et mot de passe remis à jour.
+        data class Compte(val email: String, val prenom: String, val motDePasse: String, val admin: Boolean = false)
+        val comptes = listOf(
+            Compte("admin@lylybot.fr", "Lenny", "admin", admin = true),
+            Compte("lea.martin@lylybot.fr", "Léa", "Lea12345!"),
+            Compte("hugo.bernard@lylybot.fr", "Hugo", "Hugo12345!"),
+            Compte("lenny.zachelin@lylybot.fr", "Lenny", "test"),
+        )
+        comptes.forEach { c ->
+            val roles = if (c.admin) listOf(NomRole.ROLE_USER, NomRole.ROLE_ADMIN) else listOf(NomRole.ROLE_USER)
+            val existant = utilisateurDAO.findByEmailIgnoreCase(c.email)
+            if (existant == null) {
+                utilisateurDAO.save(Utilisateur(
+                    email = c.email, prenom = c.prenom,
+                    motDePasse = passwordEncoder.encode(c.motDePasse)!!,
+                    roles = roles.toMutableList(),
+                ))
+            } else {
+                existant.prenom = c.prenom
+                existant.roles.clear()
+                existant.roles.addAll(roles)
+                if (!passwordEncoder.matches(c.motDePasse, existant.motDePasse)) {
+                    existant.motDePasse = passwordEncoder.encode(c.motDePasse)!!
+                }
+            }
         }
-
-        val prenoms = mapOf("admin@lylybot.fr" to "Admin", "lea.martin@lylybot.fr" to "Léa", "hugo.bernard@lylybot.fr" to "Hugo")
-        utilisateurDAO.findAll().filter { it.prenom == null && it.email in prenoms }.forEach { it.prenom = prenoms[it.email] }
 
         conversationDAO.deleteAll(conversationDAO.findByUtilisateurIsNull())
         conversationDAO.deleteAll(conversationDAO.findByModeleIsNull())
@@ -92,9 +101,12 @@ class DataInitializer(
             val lea = utilisateurDAO.findByEmailIgnoreCase("lea.martin@lylybot.fr")
             val hugo = utilisateurDAO.findByEmailIgnoreCase("hugo.bernard@lylybot.fr")
             val modeles = modeleDAO.findAll()
-            val small = modeles.first { it.identifiantAPI == "mistral-small-latest" }
-            val large = modeles.first { it.identifiantAPI == "mistral-large-latest" }
-            val flash = modeles.first { it.fournisseur?.nom == "Gemini" }
+            val small = modeles.firstOrNull { it.identifiantAPI == "mistral-small-latest" }
+            val large = modeles.firstOrNull { it.identifiantAPI == "mistral-large-latest" }
+            val flash = modeles.firstOrNull { it.fournisseur?.nom == "Gemini" }
+
+            // Données de démonstration ignorées si l'admin a supprimé l'un de ces modèles
+            if (small == null || large == null || flash == null) return
 
             fun conversation(
                 titre: String, proprietaire: Utilisateur?, modele: ModeleIA,

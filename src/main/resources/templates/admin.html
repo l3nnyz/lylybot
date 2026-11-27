@@ -13,11 +13,12 @@
 
     <h2>Utilisateurs</h2>
     <table>
-        <thead><tr><th>E-mail</th><th>Rôles</th><th>Inscrit le</th><th>Conversations</th></tr></thead>
+        <thead><tr><th>E-mail</th><th>Rôles</th><th>Actif</th><th>Inscrit le</th><th>Conversations</th></tr></thead>
         <tbody>
         <tr th:each="u : ${utilisateurs}">
             <td th:text="${u.email}">mail</td>
             <td><span class="badge" th:each="r : ${u.roles}" th:text="${r}">ROLE_USER</span></td>
+            <td th:text="${u.actif} ? 'Oui' : 'Non'">Oui</td>
             <td th:text="${#temporals.format(u.dateCreation, 'dd/MM/yyyy HH:mm')}">date</td>
             <td th:text="${#lists.size(u.conversations)}">0</td>
         </tr>
@@ -25,6 +26,7 @@
     </table>
 
     <h2>Modèles d'IA</h2>
+    <p><a href="/admin/modeles-ia" th:href="@{/admin/modeles-ia}" class="admin-retour">Gestion des modèles IA →</a></p>
     <table>
         <thead><tr><th>Nom</th><th>Fournisseur</th><th>Identifiant API</th><th>Description</th></tr></thead>
         <tbody>

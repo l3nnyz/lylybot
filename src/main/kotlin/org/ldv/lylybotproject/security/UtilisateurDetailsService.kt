@@ -17,6 +17,7 @@ class UtilisateurDetailsService(private val utilisateurDAO: UtilisateurDAO) : Us
         return User.withUsername(u.email)
             .password(u.motDePasse)
             .authorities(u.roles.map { SimpleGrantedAuthority(it.name) })
+            .disabled(!u.actif)
             .build()
     }
 }

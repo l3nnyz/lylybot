@@ -13,7 +13,7 @@
             Connectez-vous pour continuer vers Lyly...
         </div>
 
-        <div class="auth-erreur" role="alert" th:if="${param.erreur}">Adresse e-mail ou mot de passe incorrect.</div>
+        <div class="auth-erreur" role="alert" th:if="${param.erreur}">Adresse e-mail ou mot de passe incorrect, ou compte désactivé.</div>
         <div class="auth-info" role="status" th:if="${param.deconnecte}">Vous avez été déconnecté.</div>
 
         <form autocomplete="off" method="post" action="#" th:action="@{/login}">
@@ -35,7 +35,7 @@
             <button type="submit" class="auth-submit">Se connecter</button>
 
             <div class="auth-register">
-                Nouveau sur Lyly? <a href="#" class="auth-link auth-link-blue">Créer un compte</a>
+                Vous ne possédez pas de compte ? Contactez votre administrateur.
             </div>
         </form>
     </div>
